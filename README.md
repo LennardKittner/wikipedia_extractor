@@ -2,6 +2,11 @@
 # Wikipedia Extractor
 A tool and library crate for parsing Wikipedia XML dumps.
 
+## Install
+```sh
+cargo install wiki_extractor
+```
+
 ## Building
 ```sh
 cargo build --release
