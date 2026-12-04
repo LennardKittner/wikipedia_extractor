@@ -1,3 +1,4 @@
+<!-- cargo-rdme start -->
 # wikipedia_extractor
 A tool and library crate for parsing Wikipedia XML dumps.
 
@@ -46,14 +47,11 @@ cargo run --release -- -p ./wiki.xml.bz2 -n 1000 -o ./out --output-format=files
 Both `.xml` and `.xml.bz2` inputs are supported. Wikipedia distributes dumps as `.xml.bz2` files (e.g. `enwiki-latest-articles.xml.bz2`), which can be used directly without decompressing first.
 
 ## Usage Lib
-```rust,no_run
-use wiki_extractor::WikipediaIterator;
-# fn main() -> Result<(), Box<dyn std::error::Error>> {
+```rust
 // Works with plain XML or bzip2-compressed XML
 let article_iter = WikipediaIterator::new("./wiki.xml.bz2")?;
 for article in article_iter {
   println!("title: {}\n content: {}", article.title, article.content);
 }
-# Ok(())
-# }
 ```
+<!-- cargo-rdme end -->
