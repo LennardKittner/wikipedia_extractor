@@ -1,6 +1,6 @@
 [package]
 name = "wiki_extractor"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 authors = ["Lennard Kittner"]
 description = "A tool and library crate for parsing Wikipedia XML dumps."
