@@ -1,4 +1,4 @@
-//! # wikipedia_extractor
+//! # Wikipedia Extractor
 //! A tool and library crate for parsing Wikipedia XML dumps.
 //!
 //! ## Building
@@ -59,6 +59,7 @@
 //! ```
 //!
 
+#![warn(clippy::pedantic, clippy::nursery)]
 use bzip2::read::MultiBzDecoder;
 use std::io::{BufReader, Cursor, Read};
 use std::{fs::File, io::Result};
@@ -73,13 +74,19 @@ pub struct WikipediaIterator {
 impl WikipediaIterator {
     /// Create a new iterator given the path to a Wikipedia XML dump.
     /// Accepts both plain `.xml` files and bzip2-compressed `.xml.bz2` files.
-    pub fn new(path: &str) -> Result<WikipediaIterator> {
+    ///
+    /// # Errors
+    /// This function will return an error if it cannot be opened or read correctly.
+    pub fn new(path: &str) -> Result<Self> {
         Self::from_reader(File::open(path)?)
     }
 
     /// Create a new iterator from any reader over a Wikipedia XML dump.
     /// bzip2-compressed data is detected by its magic bytes (`BZh`).
-    pub fn from_reader<R: Read + 'static>(mut reader: R) -> Result<WikipediaIterator> {
+    ///
+    /// # Errors
+    /// This function will return an error if it cannot be read correctly.
+    pub fn from_reader<R: Read + 'static>(mut reader: R) -> Result<Self> {
         let mut magic = Vec::new();
         reader.by_ref().take(3).read_to_end(&mut magic)?;
         let is_bz2 = magic == b"BZh";
@@ -92,7 +99,7 @@ impl WikipediaIterator {
         let parser = EventReader::new(BufReader::new(reader));
         let iter = parser.into_iter();
 
-        Ok(WikipediaIterator { iter })
+        Ok(Self { iter })
     }
 }
 
@@ -119,10 +126,10 @@ impl Iterator for WikipediaIterator {
                 }
                 Ok(XmlEvent::Characters(text)) => {
                     if current_element_name == "title" {
-                        let title = text.trim().replace(" ", "_").replace("/", "__");
+                        let title = text.trim().replace(' ', "_").replace('/', "__");
                         article = Some(WikipediaArticle {
                             title,
-                            content: "".to_string(),
+                            content: String::new(),
                         });
                     } else if current_element_name == "text" {
                         let text = text.trim();

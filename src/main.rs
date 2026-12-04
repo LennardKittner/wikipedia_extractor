@@ -74,7 +74,7 @@ fn generate_files(args: Args) -> Result<()> {
             Args::command()
                 .error(
                     ErrorKind::Io,
-                    &format!(
+                    format!(
                         "Failed to create directory at {}. {err}",
                         path_out.to_str().unwrap_or("")
                     ),
@@ -86,7 +86,7 @@ fn generate_files(args: Args) -> Result<()> {
         Args::command()
             .error(
                 ErrorKind::Io,
-                &format!("{} is not a directory.", path_out.to_str().unwrap_or("")),
+                format!("{} is not a directory.", path_out.to_str().unwrap_or("")),
             )
             .exit();
     }
@@ -187,6 +187,7 @@ fn generate_single_file_with_index(args: Args) -> Result<()> {
     let mut index_file = OpenOptions::new()
         .create(true)
         .write(true)
+        .truncate(true)
         .open(&path_index_file)
         .unwrap_or_else(|err| {
             Args::command()

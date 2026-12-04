@@ -1,5 +1,5 @@
 <!-- cargo-rdme start -->
-# wikipedia_extractor
+# Wikipedia Extractor
 A tool and library crate for parsing Wikipedia XML dumps.
 
 ## Building
@@ -54,4 +54,5 @@ for article in article_iter {
   println!("title: {}\n content: {}", article.title, article.content);
 }
 ```
+
 <!-- cargo-rdme end -->
