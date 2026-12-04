@@ -1,20 +1,35 @@
 #![doc = include_str!("../README.md")]
-use std::io::BufReader;
+use bzip2::read::MultiBzDecoder;
+use std::io::{BufReader, Cursor, Read};
 use std::{fs::File, io::Result};
 
 use xml::reader::{EventReader, Events, XmlEvent};
 
 /// An iterator over Wikipedia articles
 pub struct WikipediaIterator {
-    iter: Events<BufReader<File>>,
+    iter: Events<BufReader<Box<dyn Read>>>,
 }
 
 impl WikipediaIterator {
-    /// create a new Iterator given the path to a Wikipedia XML dump
+    /// Create a new iterator given the path to a Wikipedia XML dump.
+    /// Accepts both plain `.xml` files and bzip2-compressed `.xml.bz2` files.
     pub fn new(path: &str) -> Result<WikipediaIterator> {
-        let file = File::open(path)?;
-        let file = BufReader::new(file);
-        let parser = EventReader::new(file);
+        Self::from_reader(File::open(path)?)
+    }
+
+    /// Create a new iterator from any reader over a Wikipedia XML dump.
+    /// bzip2-compressed data is detected by its magic bytes (`BZh`).
+    pub fn from_reader<R: Read + 'static>(mut reader: R) -> Result<WikipediaIterator> {
+        let mut magic = Vec::new();
+        reader.by_ref().take(3).read_to_end(&mut magic)?;
+        let is_bz2 = magic == b"BZh";
+        let reader = Cursor::new(magic).chain(reader);
+        let reader: Box<dyn Read> = if is_bz2 {
+            Box::new(MultiBzDecoder::new(reader))
+        } else {
+            Box::new(reader)
+        };
+        let parser = EventReader::new(BufReader::new(reader));
         let iter = parser.into_iter();
 
         Ok(WikipediaIterator { iter })
