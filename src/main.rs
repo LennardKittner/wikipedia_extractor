@@ -288,7 +288,13 @@ fn generate_single_file_with_index(args: Args) -> Result<()> {
         }
         if let Err(err) = content_file.write_all(text.as_bytes()) {
             let target = format!("{path_content_file} (article {})", article.title);
-            warnings.handle(&args, &bar, "Failed to write to content file", &target, &err);
+            warnings.handle(
+                &args,
+                &bar,
+                "Failed to write to content file",
+                &target,
+                &err,
+            );
             // A partial write may have happened; resync the offset with the actual file end
             // so the following articles' offsets stay correct. The failed article is skipped.
             match content_file.stream_position() {
